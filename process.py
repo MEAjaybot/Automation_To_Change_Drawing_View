@@ -420,6 +420,31 @@ def process_file(file_path):
 
 
     code = BOX_PATTERN.sub(replace_box, code)
+    CORNERS_PATTERN = re.compile(
+            r'(?P<indent>^[ \t]*)outer_corners\s*=\s*\[[^\]]*\]',
+            re.MULTILINE,
+        )
+
+
+    def replace_corners(match):
+        i = match.group("indent")
+
+        return (
+            f'{i}outer_corners = [\n'
+            f'{i}    (0, THICKNESS / 2, (WIDTH - ARM_WIDTH) / 2),\n'
+            f'{i}    ((LENGTH - ARM_WIDTH) / 2, THICKNESS / 2, 0),\n'
+            f'{i}    ((LENGTH + ARM_WIDTH) / 2, THICKNESS / 2, 0),\n'
+            f'{i}    (LENGTH, THICKNESS / 2, (WIDTH - ARM_WIDTH) / 2),\n'
+            f'{i}    (LENGTH, THICKNESS / 2, (WIDTH + ARM_WIDTH) / 2),\n'
+            f'{i}    ((LENGTH + ARM_WIDTH) / 2, THICKNESS / 2, WIDTH),\n'
+            f'{i}    ((LENGTH - ARM_WIDTH) / 2, THICKNESS / 2, WIDTH),\n'
+            f'{i}    (0, THICKNESS / 2, (WIDTH + ARM_WIDTH) / 2),\n'
+            f'{i}]'
+        )
+
+
+    code = CORNERS_PATTERN.sub(replace_corners, code)
+
 
     if count:
         print("Successfully converted drill-hole pattern")
