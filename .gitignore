@@ -1,5 +1,5 @@
 input/*
-output/*
+outcome/
 !input/.gitkeep
 !output/.gitkeep
 # Common crash files & dumps
@@ -10,3 +10,5 @@ crash*
 core
 core.*
 hs_err_pid*.log
+.venv/
+__pycache__/

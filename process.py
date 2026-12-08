@@ -215,6 +215,16 @@ def process_file(file_path):
         r'.pushPoints([(THREAD\1_Y, THREAD\1_X)])',
         code
     )
+    code = re.sub(
+        r'(horizontal_holes\s*=\s*\(\s*cq\.Workplane\()\s*["\']XY["\']\s*,\s*origin\s*=\s*\(0,\s*0,\s*THICKNESS\)\s*\)',
+        r'\1"XZ", origin=(0, 0, THICKNESS))',
+        code
+    )
+    code = re.sub(
+        r'(vertical_holes\s*=\s*\(\s*cq\.Workplane\()\s*["\']XY["\']\s*,\s*origin\s*=\s*\(0,\s*0,\s*THICKNESS\)\s*\)',
+        r'\1"XZ", origin=(0, 0, THICKNESS))',
+        code
+    )
     pattern = re.compile(
         r'(?ms)^(?P<indent>[ \t]*)top_z\s*=.*\r?\n'
         r'[ \t]*for\s+x,\s*y,\s*dia,\s*depth,\s*angle\s+in\s+HOLE_DATA\s*:\s*\r?\n'
@@ -392,6 +402,24 @@ def process_file(file_path):
 
 
     code = POCKET_PATTERN.sub(replace_pocket, code)
+    BOX_PATTERN = re.compile(
+            r'(?P<head>BoxSelector\(\s*)'
+            r'\(\s*(?P<x1>[^,()]+?)\s*,\s*(?P<y1>[^,()]+?)\s*,\s*-0\.5\s*\)'
+            r'(?P<sep>\s*,\s*)'
+            r'\(\s*(?P<x2>[^,()]+?)\s*,\s*(?P<y2>[^,()]+?)\s*,\s*THICKNESS\s*\+\s*0\.5\s*\)'
+        )
+
+
+    def replace_box(match):
+        return (
+            f'{match.group("head")}'
+            f'({match.group("x1")}, -THICKNESS - 0.5, {match.group("y1")})'
+            f'{match.group("sep")}'
+            f'({match.group("x2")}, THICKNESS + 0.5, {match.group("y2")})'
+        )
+
+
+    code = BOX_PATTERN.sub(replace_box, code)
 
     if count:
         print("Successfully converted drill-hole pattern")

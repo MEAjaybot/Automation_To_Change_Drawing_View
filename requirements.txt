@@ -1,2 +1,2 @@
 cadquery
-ocp-vscode
+ocp_vscode
